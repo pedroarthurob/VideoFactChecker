@@ -5,7 +5,7 @@ from langgraph.graph import MessagesState
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import StateGraph, START, END
 from prompts import *
-import json
+from utils.transcription import transcription
 
 load_dotenv()
 
@@ -33,7 +33,8 @@ def checker_router(state: MessagesState):
 
 # Criando nós
 def transc_agent(state: MessagesState) -> MessagesState:
-    return {"messages": "Wololo"}
+    url = state["messages"][-1]
+    return {"messages": [transcription(url)]}
 
 
 def claims_agent(state: MessagesState) -> MessagesState:
@@ -42,8 +43,8 @@ def claims_agent(state: MessagesState) -> MessagesState:
 
 
 def relevancy_agent(state: MessagesState) -> MessagesState:
-    return {"messages": "Wololo"}
-
+    sys_message = SystemMessage(content=RELEVANCE_PROMPT.format(state["messages"][-1]))
+    return {"messages": llm_openai.invoke([sys_message])}
 
 def web_agent(state: MessagesState) -> MessagesState:
     return {"messages": "Wololo"}
@@ -93,4 +94,4 @@ def graph_builder() -> StateGraph:
 
 if __name__ == "__main__":
     graph = graph_builder()
-    print(claims_agent({"messages": [TESTING_TEXT]}))
+    print(transc_agent({"messages": ["1qb_5KmAk6Q"]}))
