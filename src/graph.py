@@ -5,10 +5,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import MessagesState
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import StateGraph, START, END
-from src.utils import transcription
+from utils.transcription import transcription
 from utils.search import search
 from prompts import *
-from utils.transcription import transcription
 
 
 load_dotenv()
@@ -42,6 +41,7 @@ def checker_router(state: MessagesState):
 
 # Criando nós
 def transc_agent(state: State) -> State:
+    print(f"Id: {state['video_id']}")
     video_transcription = transcription(state["video_id"], state["language"])
     return {"messages": video_transcription}
 
@@ -51,11 +51,13 @@ def claims_agent(state: State) -> State:
 
 
 def relevancy_agent(state: MessagesState) -> MessagesState:
+    print(state["messages"][-1])
     sys_message = SystemMessage(content=RELEVANCE_PROMPT.format(state["messages"][-1]))
     return {"messages": llm_openai.invoke([sys_message])}
 
 
 def web_agent(state: State) -> State:
+    print(state["messages"][-1])
     search(llm_openai, state["claims"])
     return {"messages": "Wololo"}
 
@@ -104,4 +106,5 @@ def graph_builder() -> StateGraph:
 
 if __name__ == "__main__":
     graph = graph_builder()
-    print(transc_agent({"messages": ["1qb_5KmAk6Q"]}))
+    # print(transc_agent({"video_id": "1qb_5KmAk6Q", "language": "pt"}))
+    graph.invoke({"video_id": "1qb_5KmAk6Q", "language": "pt"})
