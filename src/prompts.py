@@ -55,7 +55,13 @@ Siga os passos abaixo para realizar a análise de forma precisa e consistente:
 Sua resposta deve estar no formato JSON, com a seguinte estrutura:
 - **"claims"**: Uma lista de objetos. Cada objeto deve conter:
     - "claim": A reivindicação dada como input que é relevante.
-    - "trecho_originario": Uma substring do texto original que apresenta de forma completa e contínua o conteúdo temático relacionado à reivindicação.    
+    - "trecho_originario": Uma substring do texto original que apresenta de forma completa e contínua o conteúdo temático relacionado à reivindicação.
 
-Entrada do agente: ```{}```       
+Entrada do agente: ```{}```
 """
+
+CHECKER_PROMPT = """"""
+
+WEB_PROMPT = """"""
+
+VEREDITO_PROMPT = """"""
