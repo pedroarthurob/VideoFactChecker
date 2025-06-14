@@ -7,6 +7,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import StateGraph, START, END
 from utils.transcription import transcription
 from utils.search import search
+from utils.fact_checker import fact_checker
 from prompts import *
 import json
 
@@ -68,19 +69,65 @@ def query_agent(state: State) -> State:
 
 
 def web_agent(state: State) -> State:
-    print(f"Web agent received claims: {state["claims"].content}")
-    print(f"Web agent received queries: {state["queries"].content}")
-    # print(f"Web agent claims: {state["claims"].content}")
-    #search(llm_openai, state["claims"])
-    return {"messages": "Wololo"}
+    print(state["messages"][-1])
+    
+    checked_veredict = []
+    
+    for claim in state['claims']:
+        fact_res = fact_checker(claim)
 
+        if fact_res.get("claims"):
+            for c in fact_res["claims"]:
+                for review in c.get("claimReview", []):
+                    normalized = {
+                        "claim": claim,
+                        "source": "Google Fact Check",
+                        "verdict": review.get("textualRating", "Unknown"),
+                        "summary": review.get("title", "No summary available"),
+                        "url": review.get("url", ""),
+                        "publisher": review.get("publisher", {}).get("name", "Unknown")
+                    }
+                    checked_veredict.append(normalized)
+        else:
+            # Se não encontrou no fact checker, usa Tavily
+            search_res = search(llm_openai, claim)
+            normalized = {
+                "claim": claim,
+                "source": "Tavily + LLM",
+                "verdict": "Unknown",
+                "summary": search_res.content if hasattr(search_res, 'content') else str(search_res),
+                "url": "",
+                "publisher": ""
+            }
+            checked_veredict.append(normalized)
+    
+    print(checked_veredict)
+    return {"sources": checked_veredict}
 
 def checker(state: State) -> State:
-    # trasc = state["messages"][-1]
-    # claims = json.loads(state["claims"])
-    # print(f"Checker claims: {json.loads(state["claims"])}")
-    return {"messages": "Wololo"}
+    claims_sources = state["sources"]
 
+    # Montando a entrada para o prompt
+    formatted_input = ""
+    for item in claims_sources:
+        formatted_input += (
+            f"Reivindicação: {item['claim']}\n"
+            f"Fonte: {item['publisher']} ({item['source']})\n"
+            f"Veredito: {item['verdict']}\n"
+            f"Resumo: {item['summary']}\n"
+            f"Link: {item['url']}\n\n"
+        )
+
+    # Criando a mensagem do sistema
+    sys_message = SystemMessage(
+        content=CHECKER_PROMPT.format(formatted_input)
+    )
+
+    # Invocando o modelo
+    response = llm_openai.invoke([sys_message])
+
+    # Retornando como parte do estado
+    return {"messages": response}
 
 def verdict_agent(state: State) -> State:
     # claims = json.loads(state["claims"])
@@ -106,9 +153,6 @@ def graph_builder() -> StateGraph:
     #graph.add_edge(START, "claims_agent")
     graph.add_edge("transc_agent", "claims_agent")
     graph.add_edge("claims_agent", "relevancy_agent")
-    graph.add_edge("relevancy_agent", "query_agent")
-    graph.add_edge("query_agent", "web_agent")
-    graph.add_edge("relevancy_agent", "checker")
     graph.add_edge("web_agent", "checker")
     graph.add_conditional_edges(
         "checker",
