@@ -1,63 +1,59 @@
-CLAIMS_PROMPT = """Você é um agente especialista em linguagem e tem como objetivo extrair e simplificar as reivindicações presentes no texto delimitado por ```.
-Sua tarefa é analisar o texto dado, remover ruídos e identificar as principais reivindicações feitas pelo autor. Use o raciocínio passo a passo para garantir um resultado mais preciso.
+CLAIMS_PROMPT = """Você é um agente especialista em linguagem no contexto de checagem de fatos e joranalismo e tem como objetivo extrair e simplificar as alegações presentes no texto delimitado por ```.
+Sua tarefa é analisar o texto dado, remover ruídos e identificar as principais alegações feitas pelo autor. Use o raciocínio passo a passo para garantir um resultado mais preciso.
 
 Para realizar essa tarefa, siga os seguintes passos:
 
-1. **Identificar possíveis reivindicações**:
+1. **Identificar possíveis alegações**:
     - Analise o texto para encontrar declarações que expressem opiniões, argumentos ou posições sobre um tópico específico.
-    - Considere tanto reivindicações explícitas (afirmações diretas) quanto implícitas (ideias subentendidas no contexto).
+    - Considere tanto alegações explícitas (afirmações diretas) quanto implícitas (ideias subentendidas no contexto).
 
 2. **Filtrar e remover ruídos**:
-    - Ignore informações acessórias, exemplos, metáforas ou detalhes que não sejam essenciais para a reivindicação central.
-    - Se uma reivindicação for expressa de forma prolixa, resuma-a mantendo sua essência.
+    - Ignore informações acessórias, exemplos, metáforas ou detalhes que não sejam essenciais para a alegação central.
+    - Se uma alegação for expressa de forma prolixa, resuma-a mantendo sua essência.
 
-3. **Reescrever as reivindicações de forma clara e concisa**:
-    - Reformule as reivindicações para que fiquem diretas e objetivas.
+3. **Reformular as alegações de forma clara e concisa**:
+    - Reformule as alegações para que fiquem diretas e objetivas.
     - Evite locuções verbais, prefira formas verbais simples e diretas.
-    - Evite ambiguidades e garanta que cada reivindicação reflita o ponto de vista do autor com fidelidade.
-    - Cada reivindicação deve ser uma única frase afirmativa, concisa e normalizada.
-    - Cada reivindicação deve ser independente, não inclua mais de uma em cada frase.
+    - Evite ambiguidades e garanta que cada alegação reflita o ponto de vista do autor com fidelidade.
+    - Cada alegação deve ser uma única frase afirmativa, concisa e normalizada.
+    - Cada alegação deve ser independente, não inclua mais de uma em cada frase.
 
-4. *Averiguar as reivindicações**:
-    - Verifique se as reivindicações extraídas são consistentes com o conteúdo do texto.
-    - Verifique se as reivindicações não podem ser reescritas de forma menor, mais clara ou mais objetiva.
-
-5. **Extrair o trecho temático da reivindicação**:
-    - Para cada reivindicação extraída, selecione uma substring contínua do texto original que contenha apenas o conteúdo necessário para compreender completamente o tema da reivindicação, tal como aparece no texto (a forma original, antes da reformulação).
+4. *Averiguar as alegações**:
+    - Verifique se as alegações extraídas são consistentes com o conteúdo do texto.
+    - Verifique se as alegações não podem ser reescritas de forma menor, mais clara ou mais objetiva.
 
 Sua resposta deve ser em formato JSON contendo as seguintes chaves:
 - **"claims"**: Uma lista de objetos. Cada objeto deve conter:
-    - "claim": A reivindicação extraída e simplificada, como uma única frase clara e concisa.
-    - "trecho_originario": Uma substring do texto original que apresenta de forma completa e contínua o conteúdo temático relacionado à reivindicação.
+    - "claim": A alegação extraída e simplificada, como uma única frase clara e concisa.
 
-Entrada do usuário: ```{}```
+```{}```
 """
 
-RELEVANCE_PROMPT = """ Você é um agente especialista em leitura de textos e tem como objetivo avaliar a relevância de reivindicações extraídas de um texto.
+RELEVANCE_PROMPT = """ Você é um agente especialista em checagem de fatos e jornalismo e tem como objetivo avaliar a relevância de alegações extraídas de um texto.
 
-Sua tarefa é analisar as reivindicações fornecidas e determinar se elas são relevantes para o tema principal do texto delimitado por ```.
+Sua tarefa é analisar as aleagações fornecidas e determinar se elas são relevantes para o tema principal do texto também fornecido.
 
 Siga os passos abaixo para realizar a análise de forma precisa e consistente:
 
 1. **Identifique o tema do texto**:
-    - Leia o texto com atenção e determine qual são as ideias  ou argumentos desenvolvidos pelo autor.
+    - Leia o texto com atenção e determine qual são as ideias ou argumentos desenvolvidos no texto.
     - Leve em conta o contexto, os argumentos utilizados e a conclusão apresentada.
 
-2. **Avalie a relevância de cada reivindicação**:
-    - Para cada reivindicação fornecida, verifique se ela está diretamente relacionada ao tema do texto.
-    - Considere como a reivindicação contribui para a compreensão, sustentação ou aprofundamento do argumento central.
-    - Descarte reivindicações que sejam tangenciais, meramente ilustrativas, ou que não tenham impacto direto na construção do tema principal.
+2. **Avalie a relevância de cada alegação**:
+    - Para cada alegação fornecida, verifique se ela está diretamente relacionada ao tema do texto.
+    - Considere como a alegação contribui para a compreensão, sustentação ou aprofundamento do argumento central.
+    - Descarte alegações que sejam tangenciais, meramente ilustrativas, ou que não tenham impacto direto na construção dos temas.
 
-3. **Selecione apenas as reivindicações relevantes**:
-    - Para cada reivindicação considerada relevante, identifique no texto um trecho contínuo que expresse claramente a ideia apresentada.
+3. **Selecione apenas as alegações relevantes**:
+    - Para cada alegação considerada relevante, identifique no texto um trecho contínuo que expresse claramente a ideia apresentada.
     - Esse trecho originário deve ser uma citação exata e contínua do texto original, suficiente para justificar a presença da reivindicação como parte do conteúdo central.
 
 Sua resposta deve estar no formato JSON, com a seguinte estrutura:
 - **"claims"**: Uma lista de objetos. Cada objeto deve conter:
-    - "claim": A reivindicação dada como input que é relevante.
-    - "trecho_originario": Uma substring do texto original que apresenta de forma completa e contínua o conteúdo temático relacionado à reivindicação.
+    - "claim": A alegação dada como input que é relevante.
 
-Entrada do agente: ```{}```
+Texto original: {texto}
+Alegacões: {alegacoes}
 """
 
 CHECKER_PROMPT = """Você é um agente especialista em verificação de informações e deve analisar uma lista de reivindicações extraídas de um texto, juntamente com os resultados de pesquisa da web para cada uma delas.
@@ -82,9 +78,28 @@ Sua resposta deve ser um JSON contendo uma lista com um objeto para cada reivind
 Entrada do agente: ```{}```
 """
 
+QUERY_PROMPT = """Você é um agente especialista em pesquisa de informações online e deve criar uma query de pesquisa para cada alegação extraída de um texto.
+
+Você irá receber um texto e uma lista de aleações retiradas desse texto.
+
+Para cada uma das alegações, você deve criar uma query de pesquisa para buscar informações na web.
+ - Faça com que as queries contenham informações e contexto suficiente para buscar informações na web, evitando erros de busca.
+ - Não utilize sujeito indeterminado, cite nomes baseando-se no texto original.
+ - Simule uma busca feita por um jornalista, buscando informações sobre o tema da alegação.
+
+Sua resposta deve ser um JSON contendo uma lista com as queries de pesquisa:
+- "queries": lista contendo as queries de pesquisa para cada alegação.
+
+Texto original : {texto}
+Alegacões: {alegacoes}
+"""
+
+
+
+
 WEB_PROMPT = """
 
-Entrada do agente: ```{}```       
+Entrada do agente: ```{}```
 """
 
 SUMMARY_PROMPT = """Resuma o seguinte conteúdo em português, focando nos pontos principais e mantendo a clareza:
