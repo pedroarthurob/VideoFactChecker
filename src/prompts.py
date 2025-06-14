@@ -95,8 +95,6 @@ Alegacões: {alegacoes}
 """
 
 
-
-
 WEB_PROMPT = """
 
 Entrada do agente: ```{}```

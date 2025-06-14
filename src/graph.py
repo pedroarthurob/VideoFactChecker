@@ -1,15 +1,17 @@
-from typing_extensions import List
-from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langgraph.graph import MessagesState
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from .prompts import CLAIMS_PROMPT, QUERY_PROMPT, RELEVANCE_PROMPT, CHECKER_PROMPT
+from .utils.fact_checker import fact_checker
+from .utils.search import search
+from .utils.transcription import transcription
 from langgraph.graph import StateGraph, START, END
-from utils.transcription import transcription
-from utils.search import search
-from utils.fact_checker import fact_checker
-from prompts import *
-import json
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langgraph.graph import MessagesState
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
+from dotenv import load_dotenv
+from typing_extensions import List
+import os
+parent_dir_path = os.path.dirname(os.path.realpath(__file__))
+
 
 TESTING_TEXT = 'Isso é GRAVE ! HIV, o vírus da AIDS, foi encontrado em muitas pessoas que tomaram a "picada" para covid ! Naquela amostra, o percentual de pessoas que testaram positivo para HIV é 17 vezes maior que a média nacional nos EUA. Isso reforça a suspeita de que o Sars-Cov-2 tenha sido fabricado por engenharia genética, com a inserção de parte do DNA do HIV.'
 
@@ -21,6 +23,7 @@ class State(MessagesState):
     language: str
     claims: List[str]
     queries: List[str]
+
 
 # Instanciando LLM
 llm_gemini = ChatGoogleGenerativeAI(
@@ -58,21 +61,23 @@ def claims_agent(state: State) -> State:
 def relevancy_agent(state: State) -> State:
     print(f"Relevancy agent received claims: {state["claims"].content}")
     # print(state["claims"])
-    sys_message = SystemMessage(content=RELEVANCE_PROMPT.format(texto=state["messages"][-1], alegacoes=state["claims"].content))
+    sys_message = SystemMessage(content=RELEVANCE_PROMPT.format(
+        texto=state["messages"][-1], alegacoes=state["claims"].content))
     return {"claims": llm_openai.invoke([sys_message])}
 
 
 def query_agent(state: State) -> State:
     print(f"Query agent received claims: {state["claims"].content}")
-    sys_message = SystemMessage(content=QUERY_PROMPT.format(texto=state["messages"][-1], alegacoes=state["claims"].content))
+    sys_message = SystemMessage(content=QUERY_PROMPT.format(
+        texto=state["messages"][-1], alegacoes=state["claims"].content))
     return {"queries": llm_openai.invoke([sys_message])}
 
 
 def web_agent(state: State) -> State:
     print(state["messages"][-1])
-    
+
     checked_veredict = []
-    
+
     for claim in state['claims']:
         fact_res = fact_checker(claim)
 
@@ -100,9 +105,10 @@ def web_agent(state: State) -> State:
                 "publisher": ""
             }
             checked_veredict.append(normalized)
-    
+
     print(checked_veredict)
     return {"sources": checked_veredict}
+
 
 def checker(state: State) -> State:
     claims_sources = state["sources"]
@@ -129,6 +135,7 @@ def checker(state: State) -> State:
     # Retornando como parte do estado
     return {"messages": response}
 
+
 def verdict_agent(state: State) -> State:
     # claims = json.loads(state["claims"])
     return {"messages": "Wololo"}
@@ -150,7 +157,7 @@ def graph_builder() -> StateGraph:
 
     # Adicionando arestas
     graph.add_edge(START, "transc_agent")
-    #graph.add_edge(START, "claims_agent")
+    # graph.add_edge(START, "claims_agent")
     graph.add_edge("transc_agent", "claims_agent")
     graph.add_edge("claims_agent", "relevancy_agent")
     graph.add_edge("web_agent", "checker")
@@ -170,9 +177,12 @@ def graph_builder() -> StateGraph:
 
     return graph
 
+
 graph = graph_builder()
+
 
 if __name__ == "__main__":
     graph = graph_builder()
     # print(transc_agent({"video_id": "1qb_5KmAk6Q", "language": "pt"}))
-    graph.invoke({"url": "https://www.youtube.com/shorts/hFd-tP3I9hw", "language": "pt"})
+    graph.invoke(
+        {"url": "https://www.youtube.com/shorts/hFd-tP3I9hw", "language": "pt"})
