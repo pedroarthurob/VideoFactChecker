@@ -149,3 +149,8 @@ xxhash==3.5.0
 yarl==1.20.1
 youtube-transcript-api==1.1.0
 zstandard==0.23.0
+langgraph-cli[inmem]
+langchain_community
+langchain_experimental
+fastembed
+chromadb

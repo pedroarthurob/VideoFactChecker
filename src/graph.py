@@ -111,6 +111,7 @@ def graph_builder() -> StateGraph:
 
     return graph
 
+graph = graph_builder()
 
 if __name__ == "__main__":
     graph = graph_builder()
