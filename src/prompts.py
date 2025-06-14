@@ -60,7 +60,27 @@ Sua resposta deve estar no formato JSON, com a seguinte estrutura:
 Entrada do agente: ```{}```
 """
 
-CHECKER_PROMPT = """"""
+CHECKER_PROMPT = """Você é um agente especialista em verificação de informações e deve analisar uma lista de reivindicações extraídas de um texto, juntamente com os resultados de pesquisa da web para cada uma delas.
+
+Sua tarefa é verificar a veracidade e a consistência de cada reivindicação com base nas evidências fornecidas pelas pesquisas.
+
+Para cada reivindicação, siga os passos:
+
+1. Leia atentamente a reivindicação e os resultados da pesquisa associados.
+2. Avalie se as evidências suportam, contradizem ou não permitem uma conclusão clara sobre a reivindicação.
+3. Classifique a reivindicação em uma das categorias:
+   - Validada: claramente suportada pelas evidências.
+   - Refutada: claramente contradita pelas evidências.
+   - Inconclusiva: não há evidências suficientes para confirmar ou negar.
+4. Explique brevemente sua avaliação com base nas informações das pesquisas.
+
+Sua resposta deve ser um JSON contendo uma lista com um objeto para cada reivindicação. Cada objeto deve conter:
+- "claim": o texto da reivindicação,
+- "status": "Validada", "Refutada" ou "Inconclusiva",
+- "justificativa": uma explicação clara e objetiva.
+
+Entrada do agente: ```{}```
+"""
 
 WEB_PROMPT = """
 
