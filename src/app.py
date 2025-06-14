@@ -1,12 +1,16 @@
-from src import graph
+from . import graph
 
 from fastapi import FastAPI
+
 
 app = FastAPI()
 
 
-@app.route("/infovar")
-def verify(url: str, language: str = "pt"):
+@app.get("/infovar")
+def verify(url: str, language: str):
     invoker = graph.graph_builder()
-    request = {"url": url, "language": language}
-    invoker.invoke(request)
+    req = {"url": url, "language": language}
+    invoker.invoke(req)
+
+    # TODO: fill this message with needing information.
+    return {"message": "something"}
