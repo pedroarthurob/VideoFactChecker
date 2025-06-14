@@ -53,12 +53,12 @@ def claims_agent(state: State) -> State:
 def relevancy_agent(state: State) -> State:
     print(state["claims"])
     sys_message = SystemMessage(content=RELEVANCE_PROMPT.format(state["claims"]))
-    return {"messages": llm_openai.invoke([sys_message])}
+    return {"claims": llm_openai.invoke([sys_message])}
 
 
 def web_agent(state: State) -> State:
-    print(state["messages"][-1])
-    search(llm_openai, state["claims"])
+    print(f"Web agent claims: {state["claims"]}")
+    #search(llm_openai, state["claims"])
     return {"messages": "Wololo"}
 
 
