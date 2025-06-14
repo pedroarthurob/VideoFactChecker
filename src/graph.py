@@ -7,6 +7,9 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import StateGraph, START, END
 from src.utils import transcription
 from utils.search import search
+from prompts import *
+import json
+
 
 load_dotenv()
 
@@ -14,7 +17,8 @@ class State(MessagesState):
     video_id: str
     language: str
     claims: List[str]
-    
+
+TESTING_TEXT = 'Isso é GRAVE ! HIV, o vírus da AIDS, foi encontrado em muitas pessoas que tomaram a "picada" para covid ! Naquela amostra, o percentual de pessoas que testaram positivo para HIV é 17 vezes maior que a média nacional nos EUA. Isso reforça a suspeita de que o Sars-Cov-2 tenha sido fabricado por engenharia genética, com a inserção de parte do DNA do HIV.'
 
 # Instanciando LLM
 llm_gemini = ChatGoogleGenerativeAI(
@@ -27,14 +31,23 @@ llm_openai = ChatOpenAI(
     temperature=0.0
 )
 
+
+def checker_router(state: MessagesState):
+    last_message = state["messages"][-1]
+    if "WEB"in last_message:
+        return "web_agent"
+    else:
+        return "veredito_agent"
+
+
 # Criando nós
 def transc_agent(state: State) -> State:
     video_transcription = transcription(state["video_id"], state["language"])
     return {"messages": video_transcription}
 
-
 def claims_agent(state: State) -> State:
-    return {"messages": "Wololo"}
+    sys_message = SystemMessage(content=CLAIMS_PROMPT.format(state["messages"][-1]))
+    return {"messages": llm_openai.invoke([sys_message])}
 
 
 def relevancy_agent(state: State) -> State:
@@ -63,7 +76,7 @@ def graph_builder() -> StateGraph:
     graph.add_node("relevancy_agent", relevancy_agent)
     graph.add_node("web_agent", web_agent)
     graph.add_node("checker", checker)
-    graph.add_node("verdict_agent", verdict_agent)
+    graph.add_node("veredito_agent", verdict_agent)
 
     # Adicionando arestas
     graph.add_edge(START, "transc_agent")
@@ -72,8 +85,15 @@ def graph_builder() -> StateGraph:
     graph.add_edge("relevancy_agent", "web_agent")
     graph.add_edge("relevancy_agent", "checker")
     graph.add_edge("web_agent", "checker")
-    graph.add_edge("checker", "verdict_agent")
-    graph.add_edge("verdict_agent", END)
+    graph.add_conditional_edges(
+        "checker",
+        checker_router,
+        {
+            "web_agent": "web_agent",
+            "veredito_agent": "veredito_agent"
+        }
+        )
+    graph.add_edge("veredito_agent", END)
 
     # Compilando o grafo
     graph = graph.compile()
@@ -83,3 +103,4 @@ def graph_builder() -> StateGraph:
 
 if __name__ == "__main__":
     graph = graph_builder()
+    print(claims_agent({"messages": [TESTING_TEXT]}))
