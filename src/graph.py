@@ -4,8 +4,12 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import MessagesState
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import StateGraph, START, END
+from prompts import *
+import json
 
 load_dotenv()
+
+TESTING_TEXT = 'Isso é GRAVE ! HIV, o vírus da AIDS, foi encontrado em muitas pessoas que tomaram a "picada" para covid ! Naquela amostra, o percentual de pessoas que testaram positivo para HIV é 17 vezes maior que a média nacional nos EUA. Isso reforça a suspeita de que o Sars-Cov-2 tenha sido fabricado por engenharia genética, com a inserção de parte do DNA do HIV.'
 
 # Instanciando LLM
 llm_gemini = ChatGoogleGenerativeAI(
@@ -33,7 +37,8 @@ def transc_agent(state: MessagesState) -> MessagesState:
 
 
 def claims_agent(state: MessagesState) -> MessagesState:
-    return {"messages": "Wololo"}
+    sys_message = SystemMessage(content=CLAIMS_PROMPT.format(state["messages"][-1]))
+    return {"messages": llm_openai.invoke([sys_message])}
 
 
 def relevancy_agent(state: MessagesState) -> MessagesState:
@@ -88,3 +93,4 @@ def graph_builder() -> StateGraph:
 
 if __name__ == "__main__":
     graph = graph_builder()
+    print(claims_agent({"messages": [TESTING_TEXT]}))
