@@ -77,7 +77,7 @@ Para cada reivindicação, siga os passos:
 Sua resposta deve ser um JSON contendo uma lista com um objeto para cada reivindicação. Cada objeto deve conter:
 - "claim": o texto da reivindicação,
 - "status": "Validada", "Refutada" ou "Inconclusiva",
-- "justificativa": uma explicação clara e objetiva.
+- "reason": uma explicação clara e objetiva.
 
 Entrada do agente: ```{}```
 """
