@@ -4,6 +4,7 @@ from youtube_transcript_api import YouTubeTranscriptApi
 
 
 def _is_youtube_url(url: str) -> bool:
+    print(url)
     pattern = r'^(https?://)?(www\.)?(youtube\.com|youtu\.be)/.+$'
     return bool(re.match(pattern, url, re.IGNORECASE))
 

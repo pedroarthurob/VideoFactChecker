@@ -5,9 +5,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import MessagesState
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import StateGraph, START, END
-from utils.transcription import transcription
-from utils.search import search
-from prompts import *
+from src.utils.transcription import transcription
+from src.utils.search import search
+from src.prompts import *
 
 
 load_dotenv()
@@ -111,7 +111,9 @@ def graph_builder() -> StateGraph:
 
     return graph
 
+
 graph = graph_builder()
+
 
 if __name__ == "__main__":
     graph = graph_builder()
