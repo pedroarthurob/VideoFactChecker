@@ -8,8 +8,13 @@ from langgraph.graph import StateGraph, START, END
 load_dotenv()
 
 # Instanciando LLM
-llm = ChatGoogleGenerativeAI(
+llm_gemini = ChatGoogleGenerativeAI(
     model="gemini-2.0-flash",
+    temperature=0.0
+)
+
+llm_openai = ChatOpenAI(
+    model="gpt-4o-mini",
     temperature=0.0
 )
 
