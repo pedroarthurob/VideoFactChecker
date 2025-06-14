@@ -17,7 +17,8 @@ def fact_checker(claim: str) -> dict:
     Returns:
         A dictionary containing fact-check results related to the claim.
         If no results are found or an error occurs, returns an empty dictionary.
-    """    
+    """
+    query = claim
     params = {
         "query": claim,
         "pageSize": 5,
@@ -25,6 +26,7 @@ def fact_checker(claim: str) -> dict:
     }
 
     response = requests.get(url, params=params)
+    # print(f"Fact checker response: {response.json()}")
 
     if response.status_code == 200 and response.json():
         return response.json()
