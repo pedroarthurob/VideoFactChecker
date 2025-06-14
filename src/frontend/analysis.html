@@ -146,15 +146,25 @@
     document.getElementById('claims-spinner-row').style.display = '';
     document.getElementById('claims-table-body').innerHTML = '';
 
-    fetch(`http://localhost:8000/analyze?url=${videoUrl}`)
+    fetch(`http://localhost:8000/analyze?url=${videoUrl}&language=pt`)
       .then(response => response.json())
       .then(data => {
+        console.log(data)
+        // If data is a string (with backticks), clean and parse it
+        let cleaned = data['claims']['content'].replace(/```json|```/g, '').trim();
+        try {
+          data = JSON.parse(cleaned);
+        } catch (e) {
+          console.error('Failed to parse JSON:', e);
+          data = { claims: [] };
+        }
+        console.log(data)
         // Hide spinner
         document.getElementById('claims-spinner-row').style.display = 'none';
         const tableBody = document.getElementById('claims-table-body');
         tableBody.innerHTML = '';
-        if (Array.isArray(data.claims)) {
-          data.claims.forEach(claimObj => {
+        if (Array.isArray(data)) {
+          data.forEach(claimObj => {
             const row = document.createElement('tr');
             row.className = 'border-t border-t-[#e7d0d1]';
 

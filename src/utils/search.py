@@ -1,8 +1,6 @@
-import getpass
-import os
 from langchain_tavily import TavilySearch
 from langchain_core.language_models import BaseLanguageModel
-from prompts import *
+from ..prompts import SUMMARY_PROMPT
 
 def search(llm: BaseLanguageModel, query: str, max_results: int = 1) -> dict:
     """

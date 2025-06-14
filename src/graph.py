@@ -1,12 +1,12 @@
-from prompts import CLAIMS_PROMPT, QUERY_PROMPT, RELEVANCE_PROMPT, CHECKER_PROMPT
-from utils.fact_checker import fact_checker
-from utils.search import search
-from utils.transcription import transcription
+from .prompts import CLAIMS_PROMPT, QUERY_PROMPT, RELEVANCE_PROMPT, CHECKER_PROMPT
+from .utils.fact_checker import fact_checker
+from .utils.search import search
+from .utils.transcription import transcription
 from langgraph.graph import StateGraph, START, END
-from utils.transcription import transcription
-from utils.search import search
-from utils.fact_checker import fact_checker
-from utils.preproc import remove_json_blocks
+from .utils.transcription import transcription
+from .utils.search import search
+from .utils.fact_checker import fact_checker
+from .utils.preproc import remove_json_blocks
 import json
 import re
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
@@ -140,7 +140,7 @@ def checker(state: State) -> State:
     response = llm_openai.invoke([sys_message])
     print(f"Checker response: {response}")
     # Retornando como parte do estado
-    return {"messages": response}
+    return {"claims": response}
 
 
 # def verdict_agent(state: State) -> State:
