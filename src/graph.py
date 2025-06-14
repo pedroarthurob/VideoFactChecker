@@ -1,14 +1,19 @@
-from typing_extensions import List
-from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langgraph.graph import MessagesState
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from .prompts import CLAIMS_PROMPT, QUERY_PROMPT, RELEVANCE_PROMPT, CHECKER_PROMPT
+from .utils.fact_checker import fact_checker
+from .utils.search import search
+from .utils.transcription import transcription
 from langgraph.graph import StateGraph, START, END
-from src.utils.transcription import transcription
-from src.utils.search import search
-from src.prompts import *
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langgraph.graph import MessagesState
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
+from dotenv import load_dotenv
+from typing_extensions import List
+import os
+parent_dir_path = os.path.dirname(os.path.realpath(__file__))
 
+
+TESTING_TEXT = 'Isso é GRAVE ! HIV, o vírus da AIDS, foi encontrado em muitas pessoas que tomaram a "picada" para covid ! Naquela amostra, o percentual de pessoas que testaram positivo para HIV é 17 vezes maior que a média nacional nos EUA. Isso reforça a suspeita de que o Sars-Cov-2 tenha sido fabricado por engenharia genética, com a inserção de parte do DNA do HIV.'
 
 load_dotenv()
 
@@ -17,9 +22,8 @@ class State(MessagesState):
     url: str
     language: str
     claims: List[str]
+    queries: List[str]
 
-
-TESTING_TEXT = 'Isso é GRAVE ! HIV, o vírus da AIDS, foi encontrado em muitas pessoas que tomaram a "picada" para covid ! Naquela amostra, o percentual de pessoas que testaram positivo para HIV é 17 vezes maior que a média nacional nos EUA. Isso reforça a suspeita de que o Sars-Cov-2 tenha sido fabricado por engenharia genética, com a inserção de parte do DNA do HIV.'
 
 # Instanciando LLM
 llm_gemini = ChatGoogleGenerativeAI(
@@ -43,7 +47,7 @@ def checker_router(state: MessagesState):
 
 # Criando nós
 def transc_agent(state: State) -> State:
-    print(f"Id: {state['url']}")
+    print(f"URL: {state['url']}")
     video_transcription = transcription(state["url"], state["language"])
     return {"messages": video_transcription}
 
@@ -55,23 +59,85 @@ def claims_agent(state: State) -> State:
 
 
 def relevancy_agent(state: State) -> State:
-    print(state["claims"])
-    sys_message = SystemMessage(
-        content=RELEVANCE_PROMPT.format(state["claims"]))
+    print(f"Relevancy agent received claims: {state["claims"].content}")
+    # print(state["claims"])
+    sys_message = SystemMessage(content=RELEVANCE_PROMPT.format(
+        texto=state["messages"][-1], alegacoes=state["claims"].content))
     return {"claims": llm_openai.invoke([sys_message])}
 
 
+def query_agent(state: State) -> State:
+    print(f"Query agent received claims: {state["claims"].content}")
+    sys_message = SystemMessage(content=QUERY_PROMPT.format(
+        texto=state["messages"][-1], alegacoes=state["claims"].content))
+    return {"queries": llm_openai.invoke([sys_message])}
+
+
 def web_agent(state: State) -> State:
-    print(f"Web agent claims: {state["claims"]}")
-    # search(llm_openai, state["claims"])
-    return {"messages": "Wololo"}
+    print(state["messages"][-1])
+
+    checked_veredict = []
+
+    for claim in state['claims']:
+        fact_res = fact_checker(claim)
+
+        if fact_res.get("claims"):
+            for c in fact_res["claims"]:
+                for review in c.get("claimReview", []):
+                    normalized = {
+                        "claim": claim,
+                        "source": "Google Fact Check",
+                        "verdict": review.get("textualRating", "Unknown"),
+                        "summary": review.get("title", "No summary available"),
+                        "url": review.get("url", ""),
+                        "publisher": review.get("publisher", {}).get("name", "Unknown")
+                    }
+                    checked_veredict.append(normalized)
+        else:
+            # Se não encontrou no fact checker, usa Tavily
+            search_res = search(llm_openai, claim)
+            normalized = {
+                "claim": claim,
+                "source": "Tavily + LLM",
+                "verdict": "Unknown",
+                "summary": search_res.content if hasattr(search_res, 'content') else str(search_res),
+                "url": "",
+                "publisher": ""
+            }
+            checked_veredict.append(normalized)
+
+    print(checked_veredict)
+    return {"sources": checked_veredict}
 
 
 def checker(state: State) -> State:
-    return {"messages": "Wololo"}
+    claims_sources = state["sources"]
+
+    # Montando a entrada para o prompt
+    formatted_input = ""
+    for item in claims_sources:
+        formatted_input += (
+            f"Reivindicação: {item['claim']}\n"
+            f"Fonte: {item['publisher']} ({item['source']})\n"
+            f"Veredito: {item['verdict']}\n"
+            f"Resumo: {item['summary']}\n"
+            f"Link: {item['url']}\n\n"
+        )
+
+    # Criando a mensagem do sistema
+    sys_message = SystemMessage(
+        content=CHECKER_PROMPT.format(formatted_input)
+    )
+
+    # Invocando o modelo
+    response = llm_openai.invoke([sys_message])
+
+    # Retornando como parte do estado
+    return {"messages": response}
 
 
 def verdict_agent(state: State) -> State:
+    # claims = json.loads(state["claims"])
     return {"messages": "Wololo"}
 
 # Criando o grafo
@@ -87,13 +153,13 @@ def graph_builder() -> StateGraph:
     graph.add_node("web_agent", web_agent)
     graph.add_node("checker", checker)
     graph.add_node("veredito_agent", verdict_agent)
+    graph.add_node("query_agent", query_agent)
 
     # Adicionando arestas
     graph.add_edge(START, "transc_agent")
+    # graph.add_edge(START, "claims_agent")
     graph.add_edge("transc_agent", "claims_agent")
     graph.add_edge("claims_agent", "relevancy_agent")
-    graph.add_edge("relevancy_agent", "web_agent")
-    graph.add_edge("relevancy_agent", "checker")
     graph.add_edge("web_agent", "checker")
     graph.add_conditional_edges(
         "checker",

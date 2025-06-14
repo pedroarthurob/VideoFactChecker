@@ -1,6 +1,5 @@
-from . import graph
-
 from fastapi import FastAPI
+from . import graph
 
 
 app = FastAPI()
@@ -10,7 +9,6 @@ app = FastAPI()
 def verify(url: str, language: str):
     invoker = graph.graph_builder()
     req = {"url": url, "language": language}
-    invoker.invoke(req)
 
     # TODO: fill this message with needing information.
-    return {"message": "something"}
+    return invoker.invoke(req)

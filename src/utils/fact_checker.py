@@ -1,9 +1,13 @@
+from dotenv import load_dotenv
 import requests
+import os
 
-API_KEY = "AIzaSyBeWm8wjNQ5s9Fod3pNsr1V2T-8pz3f8gY"
+load_dotenv()
+
+API_KEY = os.getenv("FACT_CHECKER_API_KEY")
 url = "https://factchecktools.googleapis.com/v1alpha1/claims:search"
 
-def fact_checker(claim: str) -> {}:   
+def fact_checker(claim: str) -> dict:   
     """
     Check the veracity of a claim using Google's Fact Check Tools API.
 
@@ -14,16 +18,15 @@ def fact_checker(claim: str) -> {}:
         A dictionary containing fact-check results related to the claim.
         If no results are found or an error occurs, returns an empty dictionary.
     """    
-    query = claim
     params = {
-        "query": query,
+        "query": claim,
         "pageSize": 5,
         "key": API_KEY
     }
 
     response = requests.get(url, params=params)
 
-    if len(response.json()) != 0 and response.status_code == 200:
+    if response.status_code == 200 and response.json():
         return response.json()
     else:
         return {}
