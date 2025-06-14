@@ -6,7 +6,7 @@ from fastapi import FastAPI
 app = FastAPI()
 
 
-@app.get("/infovar")
+@app.get("/analyze")
 def verify(url: str, language: str):
     invoker = graph.graph_builder()
     req = {"url": url, "language": language}
