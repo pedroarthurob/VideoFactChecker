@@ -72,7 +72,7 @@
                         <button
                           class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 @[480px]:h-12 @[480px]:px-5 bg-[#e92932] text-[#fcf8f8] text-sm font-bold leading-normal tracking-[0.015em] @[480px]:text-base @[480px]:font-bold @[480px]:leading-normal @[480px]:tracking-[0.015em]"
                         >
-                          <a class="truncate" href="file:///Users/joaovictorsl/contraDesinfo/src/frontend/analysis.html">Analisar</a>
+                          <a id="analyze-button" class="truncate">Analisar</a>
                         </button>
                       </div>
                     </div>
@@ -85,4 +85,10 @@
       </div>
     </div>
   </body>
+  <script>
+    document.getElementById('analyze-button').addEventListener('click', function() {
+      const url = document.querySelector('input').value;
+      window.location.href = `analysis.html?url=${url}`;
+    });
+  </script>
 </html>

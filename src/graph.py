@@ -111,7 +111,7 @@ def web_agent(state: State) -> State:
 
 
 def checker(state: State) -> State:
-    print(f"Checker received sources: {state["sources"]}")
+    # print(f"Checker received sources: {state["sources"]}")
     # trasc = state["messages"][-1]
     # claims = json.loads(state["claims"])
     # print(f"Checker claims: {json.loads(state["claims"])}")
@@ -127,7 +127,7 @@ def checker(state: State) -> State:
             f"Resumo: {item['summary']}\n"
             f"Link: {item['url']}\n\n"
         )
-
+    # print(f"Formatted input: {formatted_input}")
     # Criando a mensagem do sistema
     sys_message = SystemMessage(
         content=CHECKER_PROMPT.format(formatted_input)
@@ -135,7 +135,7 @@ def checker(state: State) -> State:
 
     # Invocando o modelo
     response = llm_openai.invoke([sys_message])
-
+    print(f"Checker response: {response}")
     # Retornando como parte do estado
     return {"messages": response}
 
@@ -188,5 +188,5 @@ graph = graph_builder()
 if __name__ == "__main__":
     graph = graph_builder()
     # print(transc_agent({"video_id": "1qb_5KmAk6Q", "language": "pt"}))
-    # graph.invoke({"url": "https://www.youtube.com/shorts/hFd-tP3I9hw", "language": "pt"})
-    graph.invoke({"url": "https://www.youtube.com/shorts/cWg8iQ0wn4U", "language": "pt"})
+    graph.invoke({"url": "https://www.youtube.com/shorts/hFd-tP3I9hw", "language": "pt"})
+    # graph.invoke({"url": "https://www.youtube.com/shorts/cWg8iQ0wn4U", "language": "pt"})
