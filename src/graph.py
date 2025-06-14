@@ -1,11 +1,20 @@
+from typing_extensions import List
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import MessagesState
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import StateGraph, START, END
+from src.utils import transcription
+from utils.search import search
 
 load_dotenv()
+
+class State(MessagesState):
+    video_id: str
+    language: str
+    claims: List[str]
+    
 
 # Instanciando LLM
 llm_gemini = ChatGoogleGenerativeAI(
@@ -19,32 +28,34 @@ llm_openai = ChatOpenAI(
 )
 
 # Criando nós
-def transc_agent(state: MessagesState) -> MessagesState:
+def transc_agent(state: State) -> State:
+    video_transcription = transcription(state["video_id"], state["language"])
+    return {"messages": video_transcription}
+
+
+def claims_agent(state: State) -> State:
     return {"messages": "Wololo"}
 
 
-def claims_agent(state: MessagesState) -> MessagesState:
+def relevancy_agent(state: State) -> State:
     return {"messages": "Wololo"}
 
 
-def relevancy_agent(state: MessagesState) -> MessagesState:
+def web_agent(state: State) -> State:
+    search(llm_openai, state["claims"])
     return {"messages": "Wololo"}
 
 
-def web_agent(state: MessagesState) -> MessagesState:
+def checker(state: State) -> State:
     return {"messages": "Wololo"}
 
 
-def checker(state: MessagesState) -> MessagesState:
-    return {"messages": "Wololo"}
-
-
-def verdict_agent(state: MessagesState) -> MessagesState:
+def verdict_agent(state: State) -> State:
     return {"messages": "Wololo"}
 
 # Criando o grafo
 def graph_builder() -> StateGraph:
-    graph = StateGraph(MessagesState)
+    graph = StateGraph(State)
 
     # Adicionando nós
     graph.add_node("transc_agent", transc_agent)

@@ -59,3 +59,7 @@ Sua resposta deve estar no formato JSON, com a seguinte estrutura:
 
 Entrada do agente: ```{}```       
 """
+
+SUMMARY_PROMPT = """Resuma o seguinte conteúdo em português, focando nos pontos principais e mantendo a clareza:
+{}
+"""
