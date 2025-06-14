@@ -47,12 +47,12 @@ def transc_agent(state: State) -> State:
 
 def claims_agent(state: State) -> State:
     sys_message = SystemMessage(content=CLAIMS_PROMPT.format(state["messages"][-1]))
-    return {"messages": llm_openai.invoke([sys_message])}
+    return {"claims": llm_openai.invoke([sys_message])}
 
 
-def relevancy_agent(state: MessagesState) -> MessagesState:
-    print(state["messages"][-1])
-    sys_message = SystemMessage(content=RELEVANCE_PROMPT.format(state["messages"][-1]))
+def relevancy_agent(state: State) -> State:
+    print(state["claims"])
+    sys_message = SystemMessage(content=RELEVANCE_PROMPT.format(state["claims"]))
     return {"messages": llm_openai.invoke([sys_message])}
 
 
