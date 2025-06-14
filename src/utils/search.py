@@ -2,6 +2,7 @@ import getpass
 import os
 from langchain_tavily import TavilySearch
 from langchain_core.language_models import BaseLanguageModel
+from prompts import *
 
 def search(llm: BaseLanguageModel, query: str, max_results: int = 1) -> dict:
     """
@@ -19,7 +20,11 @@ def search(llm: BaseLanguageModel, query: str, max_results: int = 1) -> dict:
         topic="news",
         include_raw_content=True,
     )
+    results = []
+    search_results = tool.invoke({"query": query})
 
     for result in tool.invoke({"query": query})['results']:
         raw_content = result.get("raw_content", "")
-        return llm.invoke(SUMMARY_PROMPT.format(raw_content))
+        results.append(llm.invoke(SUMMARY_PROMPT.format(raw_content)))
+
+    return results

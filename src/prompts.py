@@ -95,13 +95,6 @@ Alegacões: {alegacoes}
 """
 
 
-
-
-WEB_PROMPT = """
-
-Entrada do agente: ```{}```
-"""
-
 SUMMARY_PROMPT = """Resuma o seguinte conteúdo em português, focando nos pontos principais e mantendo a clareza:
 Entrada do agente: ```{}```
 """
@@ -121,15 +114,15 @@ Para cada item no JSON, siga os seguintes passos:
 
 ---
 
-**Claim:** "Texto da claim aqui"  
-**Resultado da web:** Resultado resumido da busca na web.  
+**Claim:** "Texto da claim aqui"
+**Resultado da web:** Resultado resumido da busca na web.
 **Veredito:** Verdadeiro / Falso / Inconclusivo
 
 ---
 
 A saída final deve conter **uma entrada como essa para cada claim recebida no JSON**, separadas por quebras de linha.
 
-Se o resultado da web contradiz diretamente a claim, marque como **Falso**.  
-Se o resultado confirma a claim, marque como **Verdadeiro**.  
+Se o resultado da web contradiz diretamente a claim, marque como **Falso**.
+Se o resultado confirma a claim, marque como **Verdadeiro**.
 Se não houver evidência suficiente, marque como **Inconclusivo**.
 """
