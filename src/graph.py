@@ -18,6 +18,15 @@ llm_openai = ChatOpenAI(
     temperature=0.0
 )
 
+
+def checker_router(state: MessagesState):
+    last_message = state["messages"][-1]
+    if "WEB"in last_message:
+        return "web_agent"
+    else:
+        return "veredito_agent"
+
+
 # Criando nós
 def transc_agent(state: MessagesState) -> MessagesState:
     return {"messages": "Wololo"}
@@ -52,7 +61,7 @@ def graph_builder() -> StateGraph:
     graph.add_node("relevancy_agent", relevancy_agent)
     graph.add_node("web_agent", web_agent)
     graph.add_node("checker", checker)
-    graph.add_node("verdict_agent", verdict_agent)
+    graph.add_node("veredito_agent", verdict_agent)
 
     # Adicionando arestas
     graph.add_edge(START, "transc_agent")
@@ -61,8 +70,15 @@ def graph_builder() -> StateGraph:
     graph.add_edge("relevancy_agent", "web_agent")
     graph.add_edge("relevancy_agent", "checker")
     graph.add_edge("web_agent", "checker")
-    graph.add_edge("checker", "verdict_agent")
-    graph.add_edge("verdict_agent", END)
+    graph.add_conditional_edges(
+        "checker",
+        checker_router,
+        {
+            "web_agent": "web_agent",
+            "veredito_agent": "veredito_agent"
+        }
+        )
+    graph.add_edge("veredito_agent", END)
 
     # Compilando o grafo
     graph = graph.compile()
