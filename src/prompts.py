@@ -95,6 +95,11 @@ Alegacões: {alegacoes}
 """
 
 
+WEB_PROMPT = """
+
+Entrada do agente: ```{}```
+"""
+
 SUMMARY_PROMPT = """Resuma o seguinte conteúdo em português, focando nos pontos principais e mantendo a clareza:
 Entrada do agente: ```{}```
 """

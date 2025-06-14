@@ -7,7 +7,7 @@ load_dotenv()
 API_KEY = os.getenv("FACT_CHECKER_API_KEY")
 url = "https://factchecktools.googleapis.com/v1alpha1/claims:search"
 
-def fact_checker(claim: str):
+def fact_checker(claim: str) -> dict:   
     """
     Check the veracity of a claim using Google's Fact Check Tools API.
 

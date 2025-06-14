@@ -1,17 +1,22 @@
-from typing_extensions import List
-from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langgraph.graph import MessagesState
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from prompts import CLAIMS_PROMPT, QUERY_PROMPT, RELEVANCE_PROMPT, CHECKER_PROMPT
+from utils.fact_checker import fact_checker
+from utils.search import search
+from utils.transcription import transcription
 from langgraph.graph import StateGraph, START, END
 from utils.transcription import transcription
 from utils.search import search
 from utils.fact_checker import fact_checker
-from prompts import *
 from utils.preproc import remove_json_blocks
 import json
 import re
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langgraph.graph import MessagesState
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
+from dotenv import load_dotenv
+from typing_extensions import List
+import os
+parent_dir_path = os.path.dirname(os.path.realpath(__file__))
 
 TESTING_TEXT = 'Isso é GRAVE ! HIV, o vírus da AIDS, foi encontrado em muitas pessoas que tomaram a "picada" para covid ! Naquela amostra, o percentual de pessoas que testaram positivo para HIV é 17 vezes maior que a média nacional nos EUA. Isso reforça a suspeita de que o Sars-Cov-2 tenha sido fabricado por engenharia genética, com a inserção de parte do DNA do HIV.'
 
@@ -24,6 +29,7 @@ class State(MessagesState):
     claims: List[str]
     queries: List[str]
     sources: List[str]
+
 
 # Instanciando LLM
 llm_gemini = ChatGoogleGenerativeAI(
@@ -61,13 +67,15 @@ def claims_agent(state: State) -> State:
 def relevancy_agent(state: State) -> State:
     print(f"Relevancy agent received claims: {state["claims"].content}")
     # print(state["claims"])
-    sys_message = SystemMessage(content=RELEVANCE_PROMPT.format(texto=state["messages"][-1], alegacoes=state["claims"].content))
+    sys_message = SystemMessage(content=RELEVANCE_PROMPT.format(
+        texto=state["messages"][-1], alegacoes=state["claims"].content))
     return {"claims": llm_openai.invoke([sys_message])}
 
 
 def query_agent(state: State) -> State:
     print(f"Query agent received claims: {state["claims"].content}")
-    sys_message = SystemMessage(content=QUERY_PROMPT.format(texto=state["messages"][-1], alegacoes=state["claims"].content))
+    sys_message = SystemMessage(content=QUERY_PROMPT.format(
+        texto=state["messages"][-1], alegacoes=state["claims"].content))
     return {"queries": llm_openai.invoke([sys_message])}
 
 
@@ -111,10 +119,6 @@ def web_agent(state: State) -> State:
 
 
 def checker(state: State) -> State:
-    # print(f"Checker received sources: {state["sources"]}")
-    # trasc = state["messages"][-1]
-    # claims = json.loads(state["claims"])
-    # print(f"Checker claims: {json.loads(state["claims"])}")
     claims_sources = state["sources"]
 
     # Montando a entrada para o prompt
@@ -127,7 +131,6 @@ def checker(state: State) -> State:
             f"Resumo: {item['summary']}\n"
             f"Link: {item['url']}\n\n"
         )
-    # print(f"Formatted input: {formatted_input}")
     # Criando a mensagem do sistema
     sys_message = SystemMessage(
         content=CHECKER_PROMPT.format(formatted_input)
@@ -183,7 +186,9 @@ def graph_builder() -> StateGraph:
 
     return graph
 
+
 graph = graph_builder()
+
 
 if __name__ == "__main__":
     graph = graph_builder()

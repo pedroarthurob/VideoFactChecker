@@ -154,3 +154,5 @@ langchain_community
 langchain_experimental
 fastembed
 chromadb
+fastapi==0.115.12
+fastapi-cli==0.0.7
