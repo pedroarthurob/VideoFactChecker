@@ -43,7 +43,7 @@ def checker_router(state: MessagesState):
 
 # Criando nós
 def transc_agent(state: State) -> State:
-    print(f"Id: {state['url']}")
+    print(f"URL: {state['url']}")
     video_transcription = transcription(state["url"], state["language"])
     return {"messages": video_transcription}
 
@@ -131,4 +131,4 @@ graph = graph_builder()
 if __name__ == "__main__":
     graph = graph_builder()
     # print(transc_agent({"video_id": "1qb_5KmAk6Q", "language": "pt"}))
-    graph.invoke({"video_id": "1qb_5KmAk6Q", "language": "pt"})
+    graph.invoke({"url": "https://www.youtube.com/shorts/hFd-tP3I9hw", "language": "pt"})
