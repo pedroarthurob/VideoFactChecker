@@ -1,0 +1,75 @@
+<html>
+  <head>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900&amp;family=Plus+Jakarta+Sans%3Awght%40400%3B500%3B700%3B800"
+    />
+
+    <title>Stitch Design</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  </head>
+  <body>
+    <div class="relative flex size-full min-h-screen flex-col bg-[#fcf8f8] group/design-root overflow-x-hidden" style='font-family: "Plus Jakarta Sans", "Noto Sans", sans-serif;'>
+      <div class="layout-container flex h-full grow flex-col">
+        <header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-[#f3e7e8] px-10 py-3">
+          <div class="flex items-center gap-4 text-[#1b0e0e]">
+            <div class="size-4">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M44 4H30.6666V17.3334H17.3334V30.6666H4V44H44V4Z" fill="currentColor"></path></svg>
+            </div>
+            <h2 class="text-[#1b0e0e] text-lg font-bold leading-tight tracking-[-0.015em]">FactCheck</h2>
+          </div>
+          <div class="flex flex-1 justify-end gap-8">
+            <button
+              class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-[#e92932] text-[#fcf8f8] text-sm font-bold leading-normal tracking-[0.015em]"
+            >
+              <a class="truncate" href="file:///Users/joaovictorsl/contraDesinfo/src/frontend/index.html">Analyze Video</a>
+            </button>
+          </div>
+        </header>
+        <div class="px-40 flex flex-1 justify-center py-5">
+          <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+            <div class="flex flex-wrap justify-between gap-3 p-4"><p class="text-[#1b0e0e] tracking-light text-[32px] font-bold leading-tight min-w-72">About FactCheck</p></div>
+            <p class="text-[#1b0e0e] text-base font-normal leading-normal pb-3 pt-1 px-4">
+              FactCheck is a platform dedicated to analyzing YouTube videos and identifying claims made within them. Our goal is to provide viewers with reliable information about
+              the validity of these claims, helping them to discern fact from fiction in the vast landscape of online video content.
+            </p>
+            <h2 class="text-[#1b0e0e] text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">Our Methodology</h2>
+            <p class="text-[#1b0e0e] text-base font-normal leading-normal pb-3 pt-1 px-4">
+              We employ a rigorous methodology to validate claims made in YouTube videos. Our process involves a combination of automated analysis and expert review. First, our
+              system transcribes the video content and identifies potential claims using natural language processing techniques. These claims are then cross-referenced with a
+              database of credible sources and existing fact-checks. Our team of experienced fact-checkers reviews the evidence and assigns a validity rating to each claim,
+              providing clear explanations and supporting evidence for their assessments.
+            </p>
+            <h2 class="text-[#1b0e0e] text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">Our Team</h2>
+            <p class="text-[#1b0e0e] text-base font-normal leading-normal pb-3 pt-1 px-4">
+              FactCheck is powered by a team of dedicated professionals with expertise in journalism, research, and technology. Our fact-checkers have a proven track record of
+              accuracy and impartiality, ensuring that our analyses are thorough and unbiased. We are committed to transparency and accountability in our work, and we welcome
+              feedback from our users.
+            </p>
+            <h2 class="text-[#1b0e0e] text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">Contact Us</h2>
+            <p class="text-[#1b0e0e] text-base font-normal leading-normal pb-3 pt-1 px-4">
+              If you have any questions, feedback, or suggestions, please don't hesitate to contact us. You can reach us via email at contact@factcheck.com or through our social
+              media channels. We value your input and are always striving to improve our platform.
+            </p>
+          </div>
+        </div>
+        <footer class="flex justify-center">
+          <div class="flex max-w-[960px] flex-1 flex-col">
+            <footer class="flex flex-col gap-6 px-5 py-10 text-center @container">
+              <div class="flex flex-wrap items-center justify-center gap-6 @[480px]:flex-row @[480px]:justify-around">
+                <a class="text-[#994d51] text-base font-normal leading-normal min-w-40" href="#">Terms of Service</a>
+                <a class="text-[#994d51] text-base font-normal leading-normal min-w-40" href="#">Privacy Policy</a>
+              </div>
+              <p class="text-[#994d51] text-base font-normal leading-normal">@2024 FactCheck. All rights reserved.</p>
+            </footer>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>
