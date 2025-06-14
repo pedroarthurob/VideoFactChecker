@@ -32,3 +32,30 @@ Sua resposta deve ser em formato JSON contendo as seguintes chaves:
 
 Entrada do usuário: ```{}```
 """
+
+RELEVANCE_PROMPT = """ Você é um agente especialista em leitura de textos e tem como objetivo avaliar a relevância de reivindicações extraídas de um texto.
+
+Sua tarefa é analisar as reivindicações fornecidas e determinar se elas são relevantes para o tema principal do texto delimitado por ```.
+
+Siga os passos abaixo para realizar a análise de forma precisa e consistente:
+
+1. **Identifique o tema do texto**:
+    - Leia o texto com atenção e determine qual são as ideias  ou argumentos desenvolvidos pelo autor.
+    - Leve em conta o contexto, os argumentos utilizados e a conclusão apresentada.
+
+2. **Avalie a relevância de cada reivindicação**:
+    - Para cada reivindicação fornecida, verifique se ela está diretamente relacionada ao tema do texto.
+    - Considere como a reivindicação contribui para a compreensão, sustentação ou aprofundamento do argumento central.
+    - Descarte reivindicações que sejam tangenciais, meramente ilustrativas, ou que não tenham impacto direto na construção do tema principal.
+
+3. **Selecione apenas as reivindicações relevantes**:
+    - Para cada reivindicação considerada relevante, identifique no texto um trecho contínuo que expresse claramente a ideia apresentada.
+    - Esse trecho originário deve ser uma citação exata e contínua do texto original, suficiente para justificar a presença da reivindicação como parte do conteúdo central.
+
+Sua resposta deve estar no formato JSON, com a seguinte estrutura:
+- **"claims"**: Uma lista de objetos. Cada objeto deve conter:
+    - "claim": A reivindicação dada como input que é relevante.
+    - "trecho_originario": Uma substring do texto original que apresenta de forma completa e contínua o conteúdo temático relacionado à reivindicação.    
+
+Entrada do agente: ```{}```       
+"""
